@@ -2,6 +2,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <limits>
 
 using namespace std;
 
@@ -40,13 +41,15 @@ void launchStudentPortal();
 void launchAdminPortal();
 int loadStudentsFromCSV();
 int loadTeachersFromCSV();
+void printAllTeachers();
 
 int main()
 {
     loadStudentsFromCSV();
     loadTeachersFromCSV();
     ofstream studentRecordInFile("studentRecord.csv");
-    if (!studentRecordInFile.is_open()) {
+    if (!studentRecordInFile.is_open())
+    {
         cerr << "Failed to open file.\n";
         return 1;
     }
@@ -61,10 +64,17 @@ int main()
         cin >> n;
         switch (n)
         {
-        case 1:launchTeacherPortal();break;
-        case 2:launchStudentPortal();break;
-        case 3:launchAdminPortal();break;
-        default:cout << "Invalid Choice! Try again";
+        case 1:
+            launchTeacherPortal();
+            break;
+        case 2:
+            launchStudentPortal();
+            break;
+        case 3:
+            launchAdminPortal();
+            break;
+        default:
+            cout << "Invalid Choice! Try again";
         }
         cout << "Want to return to Main Menu? (y/n)";
         cin >> choice;
@@ -77,7 +87,8 @@ void addNewStudent()
     Student *newStudent = new Student;
     cout << "Adding Student Record, Please Enter the following details" << endl;
     cout << "Enter Student Name:";
-    cin >> newStudent->name;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    getline(cin, newStudent->name);
     cout << "Enter Batch Year:";
     cin >> newStudent->regNumber.year;
     cout << "Enter Roll Number:";
@@ -87,6 +98,17 @@ void addNewStudent()
     cout << "Enter Grade:";
     cin >> newStudent->grade;
     newStudent->next = NULL;
+    ofstream file("studentRecord.csv", ios::app);
+
+    if (!file.is_open())
+    {
+        cerr << "Failed to open file.\n";
+        return;
+    }
+
+    file << newStudent->name << ',' << newStudent->regNumber.year << ',' << newStudent->regNumber.rollNumber << ',' << newStudent->marks << ',' << newStudent->grade << endl;
+    file.close();
+    
     if (Students == NULL)
     {
         Students = newStudent;
@@ -299,19 +321,28 @@ void launchStudentPortal()
 }
 void launchAdminPortal()
 {
-
     int password;
-    cout << "Enter Admin Password:";
+    cout << "Enter Password for Admin:";
     cin >> password;
     if (password == 12345)
     {
-        cout << "You can add Teacher" << endl;
-        addNewTeacher();
-    }
-    else
-    {
-        cout << "Invalid Password for Admin";
-        return;
+        int choice;
+        cout << "Admin Access Granted!";
+    a:
+        cout << "Enter a choice:\n1.Add new Teacher\n2.View Teachers Records\n";
+        cin >> choice;
+        switch (choice)
+        {
+        case 1:
+            addNewTeacher();
+            break;
+        case 2:
+            printAllTeachers();
+            break;
+        default:
+            cout << "Invalid Choice!\n";
+            goto a;
+        }
     }
 }
 int loadStudentsFromCSV()
@@ -319,14 +350,16 @@ int loadStudentsFromCSV()
     int n = 0;
     ifstream file("studentRecord.csv");
 
-    if (!file.is_open()) {
+    if (!file.is_open())
+    {
         cerr << "Failed to open file.\n";
         return 1;
     }
 
     string line;
     getline(file, line);
-    while (getline(file, line)) {
+    while (getline(file, line))
+    {
         stringstream ss(line);
         string name, yearStr, rollNumberStr, marksStr, grade;
 
@@ -337,23 +370,23 @@ int loadStudentsFromCSV()
         getline(ss, marksStr, ',');
         getline(ss, grade, ',');
 
-
         // Convert strings to numbers if needed
         int marks = stoi(marksStr);
         int year = stoi(yearStr);
         int rollNumber = stoi(rollNumberStr);
 
-        Student* ptr = new Student;
-        ptr->name=name;
+        Student *ptr = new Student;
+        ptr->name = name;
         ptr->grade = grade;
         ptr->marks = marks;
-        ptr->regNumber.year = year%100;
+        ptr->regNumber.year = year % 100;
         ptr->regNumber.rollNumber = rollNumber;
-        ptr->next=NULL;
+        ptr->next = NULL;
 
-        if(Students==NULL)
+        if (Students == NULL)
             Students = ptr;
-        else {
+        else
+        {
             ptr->next = Students;
             Students = ptr;
         }
@@ -368,14 +401,16 @@ int loadTeachersFromCSV()
     int n = 0;
     ifstream file("teacherRecord.csv");
 
-    if (!file.is_open()) {
+    if (!file.is_open())
+    {
         cerr << "Failed to open file.\n";
         return 1;
     }
 
     string line;
     getline(file, line);
-    while (getline(file, line)) {
+    while (getline(file, line))
+    {
         stringstream ss(line);
         string username, password;
 
@@ -383,14 +418,15 @@ int loadTeachersFromCSV()
         getline(ss, username, ',');
         getline(ss, password);
 
-        Teacher* ptr = new Teacher;
+        Teacher *ptr = new Teacher;
         ptr->username = username;
         ptr->password = password;
-        ptr->next=NULL;
+        ptr->next = NULL;
 
-        if(Teachers == NULL)
+        if (Teachers == NULL)
             Teachers = ptr;
-        else {
+        else
+        {
             ptr->next = Teachers;
             Teachers = ptr;
         }
@@ -399,4 +435,17 @@ int loadTeachersFromCSV()
 
     file.close();
     return n;
+}
+void printAllTeachers()
+{
+    int n = 1;
+    Teacher *ptr = Teachers;
+    while (ptr != NULL)
+    {
+        cout << "Teacher Record " << n << endl;
+        cout << "Username:" << ptr->username << endl;
+        cout << "Password:" << ptr->password << endl;
+        n++;
+        ptr = ptr->next;
+    }
 }
