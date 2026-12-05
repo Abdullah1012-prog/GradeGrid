@@ -108,7 +108,7 @@ void addNewStudent()
 
     file << newStudent->name << ',' << newStudent->regNumber.year << ',' << newStudent->regNumber.rollNumber << ',' << newStudent->marks << ',' << newStudent->grade << endl;
     file.close();
-    
+
     if (Students == NULL)
     {
         Students = newStudent;
@@ -129,6 +129,17 @@ void addNewTeacher()
     cout << "Enter password: ";
     cin >> newTeacher->password;
     newTeacher->next = NULL;
+
+    ofstream file("teacherRecord.csv", ios::app);
+    if (!file.is_open())
+    {
+        cerr << "Failed to open file.\n";
+        return;
+    }
+
+    file << newTeacher->username << ',' << newTeacher->password << endl;
+    file.close();
+
     if (Teachers == NULL)
     {
         Teachers = newTeacher;
