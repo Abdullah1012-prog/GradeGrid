@@ -1,4 +1,8 @@
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+
 using namespace std;
 
 struct AridNumber
@@ -11,20 +15,20 @@ struct Student
     string name;
     AridNumber regNumber;
     int marks;
-    char grade;
+    string grade;
     Student *next;
 };
 struct Teacher
 {
     string username;
-    int password;
+    string password;
     Teacher *next;
 };
 
 Student *Students = NULL;
 Teacher *Teachers = NULL;
 
-bool isValidTeacher(string username, int password);
+bool isValidTeacher(string username, string password);
 bool isValidStudent(int year, int rollNumber);
 Student *getStudentRecord(int year, int rollNumber);
 void printAllStudents();
@@ -34,9 +38,18 @@ void deleteAllRecords();
 void launchTeacherPortal();
 void launchStudentPortal();
 void launchAdminPortal();
+int loadStudentsFromCSV();
+int loadTeachersFromCSV();
 
 int main()
 {
+    loadStudentsFromCSV();
+    loadTeachersFromCSV();
+    ofstream studentRecordInFile("studentRecord.csv");
+    if (!studentRecordInFile.is_open()) {
+        cerr << "Failed to open file.\n";
+        return 1;
+    }
     cout << "========================================================" << endl;
     cout << "-> GradeGrid: An Application to track Student records <-" << endl;
     cout << "========================================================" << endl;
@@ -48,17 +61,10 @@ int main()
         cin >> n;
         switch (n)
         {
-        case 1:
-            launchTeacherPortal();
-            break;
-        case 2:
-            launchStudentPortal();
-            break;
-        case 3:
-            launchAdminPortal();
-            break;
-        default:
-            cout << "Invalid Choice! Try again";
+        case 1:launchTeacherPortal();break;
+        case 2:launchStudentPortal();break;
+        case 3:launchAdminPortal();break;
+        default:cout << "Invalid Choice! Try again";
         }
         cout << "Want to return to Main Menu? (y/n)";
         cin >> choice;
@@ -113,7 +119,7 @@ void addNewTeacher()
     }
     ptr->next = newTeacher;
 }
-bool isValidTeacher(string username, int password)
+bool isValidTeacher(string username, string password)
 {
     if (Teachers == NULL)
     {
@@ -194,7 +200,7 @@ void deleteAllRecords()
 void launchTeacherPortal()
 {
     string username;
-    int password;
+    string password;
     cout << "Enter Username:";
     cin >> username;
     cout << "Enter Password: ";
@@ -307,4 +313,90 @@ void launchAdminPortal()
         cout << "Invalid Password for Admin";
         return;
     }
+}
+int loadStudentsFromCSV()
+{
+    int n = 0;
+    ifstream file("studentRecord.csv");
+
+    if (!file.is_open()) {
+        cerr << "Failed to open file.\n";
+        return 1;
+    }
+
+    string line;
+    getline(file, line);
+    while (getline(file, line)) {
+        stringstream ss(line);
+        string name, yearStr, rollNumberStr, marksStr, grade;
+
+        // Split line by comma delimiter
+        getline(ss, name, ',');
+        getline(ss, yearStr, ',');
+        getline(ss, rollNumberStr, ',');
+        getline(ss, marksStr, ',');
+        getline(ss, grade, ',');
+
+
+        // Convert strings to numbers if needed
+        int marks = stoi(marksStr);
+        int year = stoi(yearStr);
+        int rollNumber = stoi(rollNumberStr);
+
+        Student* ptr = new Student;
+        ptr->name=name;
+        ptr->grade = grade;
+        ptr->marks = marks;
+        ptr->regNumber.year = year%100;
+        ptr->regNumber.rollNumber = rollNumber;
+        ptr->next=NULL;
+
+        if(Students==NULL)
+            Students = ptr;
+        else {
+            ptr->next = Students;
+            Students = ptr;
+        }
+        n++;
+    }
+
+    file.close();
+    return n;
+}
+int loadTeachersFromCSV()
+{
+    int n = 0;
+    ifstream file("teacherRecord.csv");
+
+    if (!file.is_open()) {
+        cerr << "Failed to open file.\n";
+        return 1;
+    }
+
+    string line;
+    getline(file, line);
+    while (getline(file, line)) {
+        stringstream ss(line);
+        string username, password;
+
+        // Split line by comma delimiter
+        getline(ss, username, ',');
+        getline(ss, password);
+
+        Teacher* ptr = new Teacher;
+        ptr->username = username;
+        ptr->password = password;
+        ptr->next=NULL;
+
+        if(Teachers == NULL)
+            Teachers = ptr;
+        else {
+            ptr->next = Teachers;
+            Teachers = ptr;
+        }
+        n++;
+    }
+
+    file.close();
+    return n;
 }
