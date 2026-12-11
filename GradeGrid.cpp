@@ -1,6 +1,4 @@
 #include <iostream>
-#include <fstream>
-#include <sstream>
 #include <string>
 #include <limits>
 
@@ -39,20 +37,10 @@ void deleteAllRecords();
 void launchTeacherPortal();
 void launchStudentPortal();
 void launchAdminPortal();
-int loadStudentsFromCSV();
-int loadTeachersFromCSV();
 void printAllTeachers();
 
 int main()
 {
-    loadStudentsFromCSV();
-    loadTeachersFromCSV();
-    ofstream studentRecordInFile("studentRecord.csv");
-    if (!studentRecordInFile.is_open())
-    {
-        cerr << "Failed to open file.\n";
-        return 1;
-    }
     cout << "========================================================" << endl;
     cout << "-> GradeGrid: An Application to track Student records <-" << endl;
     cout << "========================================================" << endl;
@@ -98,17 +86,6 @@ void addNewStudent()
     cout << "Enter Grade:";
     cin >> newStudent->grade;
     newStudent->next = NULL;
-    ofstream file("studentRecord.csv", ios::app);
-
-    if (!file.is_open())
-    {
-        cerr << "Failed to open file.\n";
-        return;
-    }
-
-    file << newStudent->name << ',' << newStudent->regNumber.year << ',' << newStudent->regNumber.rollNumber << ',' << newStudent->marks << ',' << newStudent->grade << endl;
-    file.close();
-
     if (Students == NULL)
     {
         Students = newStudent;
@@ -129,17 +106,6 @@ void addNewTeacher()
     cout << "Enter password: ";
     cin >> newTeacher->password;
     newTeacher->next = NULL;
-
-    ofstream file("teacherRecord.csv", ios::app);
-    if (!file.is_open())
-    {
-        cerr << "Failed to open file.\n";
-        return;
-    }
-
-    file << newTeacher->username << ',' << newTeacher->password << endl;
-    file.close();
-
     if (Teachers == NULL)
     {
         Teachers = newTeacher;
@@ -355,97 +321,6 @@ void launchAdminPortal()
             goto a;
         }
     }
-}
-int loadStudentsFromCSV()
-{
-    int n = 0;
-    ifstream file("studentRecord.csv");
-
-    if (!file.is_open())
-    {
-        cerr << "Failed to open file.\n";
-        return 1;
-    }
-
-    string line;
-    getline(file, line);
-    while (getline(file, line))
-    {
-        stringstream ss(line);
-        string name, yearStr, rollNumberStr, marksStr, grade;
-
-        // Split line by comma delimiter
-        getline(ss, name, ',');
-        getline(ss, yearStr, ',');
-        getline(ss, rollNumberStr, ',');
-        getline(ss, marksStr, ',');
-        getline(ss, grade, ',');
-
-        // Convert strings to numbers if needed
-        int marks = stoi(marksStr);
-        int year = stoi(yearStr);
-        int rollNumber = stoi(rollNumberStr);
-
-        Student *ptr = new Student;
-        ptr->name = name;
-        ptr->grade = grade;
-        ptr->marks = marks;
-        ptr->regNumber.year = year % 100;
-        ptr->regNumber.rollNumber = rollNumber;
-        ptr->next = NULL;
-
-        if (Students == NULL)
-            Students = ptr;
-        else
-        {
-            ptr->next = Students;
-            Students = ptr;
-        }
-        n++;
-    }
-
-    file.close();
-    return n;
-}
-int loadTeachersFromCSV()
-{
-    int n = 0;
-    ifstream file("teacherRecord.csv");
-
-    if (!file.is_open())
-    {
-        cerr << "Failed to open file.\n";
-        return 1;
-    }
-
-    string line;
-    getline(file, line);
-    while (getline(file, line))
-    {
-        stringstream ss(line);
-        string username, password;
-
-        // Split line by comma delimiter
-        getline(ss, username, ',');
-        getline(ss, password);
-
-        Teacher *ptr = new Teacher;
-        ptr->username = username;
-        ptr->password = password;
-        ptr->next = NULL;
-
-        if (Teachers == NULL)
-            Teachers = ptr;
-        else
-        {
-            ptr->next = Teachers;
-            Teachers = ptr;
-        }
-        n++;
-    }
-
-    file.close();
-    return n;
 }
 void printAllTeachers()
 {
